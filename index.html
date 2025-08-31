@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+   <meta charset="UTF-8">
+   <title>Nested Checkbox</title>
+   <style>
+       body {
+           font-family: Arial, sans-serif;
+           padding: 20px;
+       }
+       .category {
+           margin-top: 10px;
+       }
+       .items {
+           margin-left: 20px;
+       }
+       label {
+           display: block;
+           cursor: pointer;
+       }
+   </style>
+</head>
+<body>
+   <h2>Nested Checkbox</h2>
+
+   <label>
+       <input type="checkbox" id="selectAll">
+       Select All
+   </label>
+
+   <div class="category">
+       <label>
+           <input type="checkbox" class="category-checkbox" data-category="fruits">
+           Fruits
+       </label>
+       <div class="items">
+           <label><input type="checkbox" class="fruit"> Apple</label>
+           <label><input type="checkbox" class="fruit"> Banana</label>
+           <label><input type="checkbox" class="fruit"> Orange</label>
+       </div>
+   </div>
+
+   <div class="category">
+       <label>
+           <input type="checkbox" class="category-checkbox" data-category="vegetables">
+           Vegetables
+       </label>
+       <div class="items">
+           <label><input type="checkbox" class="vegetable"> Carrot</label>
+           <label><input type="checkbox" class="vegetable"> Broccoli</label>
+           <label><input type="checkbox" class="vegetable"> Potato</label>
+       </div>
+   </div>
+
+   <script>
+       const selectAll = document.getElementById("selectAll");
+       const categoryCheckboxes = document.querySelectorAll(".category-checkbox");
+       const fruits = document.querySelectorAll(".fruit");
+       const vegetables = document.querySelectorAll(".vegetable");
+
+       // "Select All" → Check/uncheck everything
+       selectAll.addEventListener("change", (e) => {
+           const checked = e.target.checked;
+           categoryCheckboxes.forEach(cb => {
+               cb.checked = checked;
+               cb.indeterminate = false;
+           });
+           [...fruits, ...vegetables].forEach(cb => cb.checked = checked);
+       });
+
+       // Parent category → Controls its children
+       categoryCheckboxes.forEach(cb => {
+           cb.addEventListener("change", (e) => {
+               const checked = e.target.checked;
+               const category = e.target.dataset.category;
+               const items = category === "fruits" ? fruits : vegetables;
+               items.forEach(i => i.checked = checked);
+               cb.indeterminate = false;
+               updateSelectAll();
+           });
+       });
+
+       // Child → Updates parent state
+       [...fruits, ...vegetables].forEach(cb => {
+           cb.addEventListener("change", () => {
+               updateCategory("fruits", fruits);
+               updateCategory("vegetables", vegetables);
+               updateSelectAll();
+           });
+       });
+
+       // Update parent category checkbox based on children
+       function updateCategory(category, items) {
+           const categoryBox = document.querySelector(`.category-checkbox[data-category="${category}"]`);
+           const checkedCount = [...items].filter(i => i.checked).length;
+
+           if (checkedCount === items.length) {
+               categoryBox.checked = true;
+               categoryBox.indeterminate = false;
+           } else if (checkedCount > 0) {
+               categoryBox.checked = false;
+               categoryBox.indeterminate = true;
+           } else {
+               categoryBox.checked = false;
+               categoryBox.indeterminate = false;
+           }
+       }
+
+       // 🔹 Update "Select All" checkbox based on everything
+       function updateSelectAll() {
+           const allItems = [...fruits, ...vegetables];
+           const allChecked = allItems.every(i => i.checked);
+           const someChecked = allItems.some(i => i.checked);
+
+           if (allChecked) {
+               selectAll.checked = true;
+               selectAll.indeterminate = false;
+           } else if (someChecked) {
+               selectAll.checked = false;
+               selectAll.indeterminate = true;
+           } else {
+               selectAll.checked = false;
+               selectAll.indeterminate = false;
+           }
+       }
+   </script>
+</body>
+</html>
